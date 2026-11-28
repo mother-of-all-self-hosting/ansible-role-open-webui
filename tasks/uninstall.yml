@@ -72,6 +72,7 @@
               {{ open_webui_container_network }}
           register: open_webui_network_deletion_result
           changed_when: open_webui_container_network in open_webui_network_deletion_result.stdout
+          failed_when: open_webui_network_deletion_result.rc != 0 and 'not found' not in open_webui_network_deletion_result.stderr
 
 - name: Check existence of Open WebUI local data path
   ansible.builtin.stat:
