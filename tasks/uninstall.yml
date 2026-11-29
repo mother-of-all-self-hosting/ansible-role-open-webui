@@ -62,7 +62,7 @@
           community.docker.docker_network:
             name: "{{ open_webui_container_network }}"
             state: absent
-          register: open_webui_network_deletion_result
+          register: open_webui_network_deletion_result_ansible_module
 
         - name: Ensure Open WebUI container network does not exist via ansible.builtin.command
           when: devture_systemd_docker_base_container_network_creation_method == 'command'
@@ -70,9 +70,9 @@
             cmd: >-
               {{ devture_systemd_docker_base_host_command_docker }} network rm
               {{ open_webui_container_network }}
-          register: open_webui_network_deletion_result
-          changed_when: open_webui_container_network in open_webui_network_deletion_result.stdout
-          failed_when: open_webui_network_deletion_result.rc != 0 and 'not found' not in open_webui_network_deletion_result.stderr
+          register: open_webui_network_deletion_result_command
+          changed_when: open_webui_container_network in open_webui_network_deletion_result_command.stdout
+          failed_when: open_webui_network_deletion_result_command.rc != 0 and 'not found' not in open_webui_network_deletion_result_command.stderr
 
 - name: Check existence of Open WebUI local data path
   ansible.builtin.stat:
