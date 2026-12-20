@@ -232,35 +232,46 @@
         # the running process. That only works if the package lands in the
         # directory the role mounts, under the read-only root filesystem and as a
         # user other than root.
-        - name: Create a tool which requires a Python package
-          ansible.builtin.uri:
-            url: "{{ open_webui_verify_base_url }}/api/v1/tools/create"
-            method: POST
-            follow_redirects: none
-            headers:
-              Authorization: "Bearer {{ open_webui_signin.json.token }}"
-            body_format: json
-            body:
-              id: molecule_requirements
-              name: Molecule requirements
-              content: "{{ open_webui_verify_tool_content }}"
-              meta:
-                description: A tool which requires a Python package
-            status_code: [200, 400, 401, 500]
-            timeout: 300
-            return_content: true
-          register: open_webui_tool_creation
-          changed_when: false
+        #
+        # A verification that runs again later in the same playbook run, as the
+        # stale-container scenario's does, finds the tool created by the first one,
+        # and Open WebUI refuses to create a tool whose ID is taken.
+        - name: Create a tool which requires a Python package, unless an earlier verification in this playbook run did
+          when: not open_webui_molecule_tool_created | default(false)
+          block:
+            - name: Create a tool which requires a Python package
+              ansible.builtin.uri:
+                url: "{{ open_webui_verify_base_url }}/api/v1/tools/create"
+                method: POST
+                follow_redirects: none
+                headers:
+                  Authorization: "Bearer {{ open_webui_signin.json.token }}"
+                body_format: json
+                body:
+                  id: molecule_requirements
+                  name: Molecule requirements
+                  content: "{{ open_webui_verify_tool_content }}"
+                  meta:
+                    description: A tool which requires a Python package
+                status_code: [200, 400, 401, 500]
+                timeout: 300
+                return_content: true
+              register: open_webui_tool_creation
+              changed_when: false
 
-        - name: Assert Open WebUI installed the tool's requirement and loaded the tool
-          ansible.builtin.assert:
-            that:
-              - open_webui_tool_creation.status == 200
-              - open_webui_tool_creation.json.id == 'molecule_requirements'
-            fail_msg: >-
-              Creating the tool returned {{ open_webui_tool_creation.status }}:
-              {{ open_webui_tool_creation.json.detail | default(open_webui_tool_creation.content | default('')) }}
-            success_msg: "Creating a tool which requires {{ open_webui_verify_tool_requirement }} works"
+            - name: Assert Open WebUI installed the tool's requirement and loaded the tool
+              ansible.builtin.assert:
+                that:
+                  - open_webui_tool_creation.status == 200
+                  - open_webui_tool_creation.json.id == 'molecule_requirements'
+                fail_msg: >-
+                  Creating the tool returned {{ open_webui_tool_creation.status }}:
+                  {{ open_webui_tool_creation.json.detail | default(open_webui_tool_creation.content | default('')) }}
+                success_msg: "Creating a tool which requires {{ open_webui_verify_tool_requirement }} works"
+
+            - name: Record that the tool was created
+              ansible.builtin.set_fact:
+                open_webui_molecule_tool_created: true
 
         - name: Check for the tool's requirement in the Python packages directory
           ansible.builtin.stat:
