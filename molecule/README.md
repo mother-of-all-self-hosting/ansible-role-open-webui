@@ -49,6 +49,10 @@ Currently these testing scenarios are available:
 
 Tests a standard Open WebUI installation with the SQLite database, and with the administrator's account set in the configuration.
 
+### `default-stale-container`
+
+Tests that Open WebUI is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
+
 ### `postgres`
 
 Tests a standard Open WebUI installation with the Postgres database.
