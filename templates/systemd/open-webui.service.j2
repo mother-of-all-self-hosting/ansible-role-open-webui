@@ -32,8 +32,6 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       {% if open_webui_container_read_only_enabled %}
       --read-only \
       {% endif %}
-      --tmpfs=/tmp:rw,noexec,nosuid,size={{ open_webui_container_tmpfs_tmp_size }} \
-      --tmpfs=/app/backend/open_webui/static:rw,noexec,nosuid,size={{ open_webui_container_tmpfs_static_size }},uid={{ open_webui_uid }},gid={{ open_webui_gid }} \
       --network={{ open_webui_container_network }} \
       {% if open_webui_container_http_host_bind_port %}
       -p {{ open_webui_container_http_host_bind_port }}:{{ open_webui_container_http_port }} \
@@ -48,6 +46,8 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       {% for volume in open_webui_container_additional_volumes %}
       --mount type={{ volume.type | default('bind' if '/' in volume.src else 'volume') }},src={{ volume.src }},dst={{ volume.dst }}{{ (',' + volume.options) if volume.options | default('') else '' }} \
       {% endfor %}
+      --tmpfs=/tmp:rw,noexec,nosuid,size={{ open_webui_container_tmpfs_tmp_size }} \
+      --tmpfs=/app/backend/open_webui/static:rw,noexec,nosuid,size={{ open_webui_container_tmpfs_static_size }},uid={{ open_webui_uid }},gid={{ open_webui_gid }} \
       {% for arg in open_webui_container_extra_arguments %}
       {{ arg }} \
       {% endfor %}
