@@ -6,7 +6,7 @@
     "An automerged patch would therefore rewrite the schema of the database holding the users' accounts and chats, unattended and with no way back short of restoring a backup. The Molecule run does not cover this: it installs onto an empty database, so it never performs the step from the previous release's schema, which is the only migration an automerged bump would run in production."
   ],
   "extends": [
-    "github>mother-of-all-self-hosting/renovate-config#v1.1.0"
+    "github>mother-of-all-self-hosting/renovate-config#v1.3.0"
   ],
   "packageRules": [
     {
